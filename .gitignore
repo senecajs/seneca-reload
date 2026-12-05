@@ -105,3 +105,6 @@ typings/
 package-lock.json
 yarn.lock
 *~
+
+# Tests compiled by npm test (tsc -p test).
+dist-test/

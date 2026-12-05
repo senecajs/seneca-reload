@@ -1,5 +1,5 @@
-// Run by test/reload.test.ts in a plain Node process, so that the plugin
-// clears Node's own module cache (jest has its own module registry).
+// Run by test/reload.test.ts in a separate Node process, so that the
+// plugin clears the module cache of this process, not of the test runner.
 // Usage: node test/reload-child.js <temporary directory>
 // Needs the build: the plugin is loaded from the package main, dist/reload.js.
 
