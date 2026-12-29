@@ -6,6 +6,13 @@ import Path from 'path'
 import { FSWatcher } from 'chokidar'
 
 
+// TypeScript compiles a default export to exports.default in CommonJS.
+function load_make(plugin_require: any, path: string) {
+  const loaded = plugin_require(path)
+  return 'function' === typeof loaded ? loaded : loaded?.default
+}
+
+
 function reload(this: any, options: any) {
   let seneca = this
 
@@ -16,7 +23,7 @@ function reload(this: any, options: any) {
           let reload = function(path: string) {
             let make_args = [...arguments].slice(1)
 
-            let make = plugin_require(path)
+            let make = load_make(plugin_require, path)
             let action = make(...make_args)
 
             return action
@@ -104,7 +111,7 @@ function reload(this: any, options: any) {
           let action_name = path.replace(/[^a-bA-B0-9_]/g, '_')
 
           if (found) {
-            make = plugin_require(path)
+            make = load_make(plugin_require, path)
             action = make(...make_args)
             action_name = action.name
           }
@@ -113,7 +120,7 @@ function reload(this: any, options: any) {
 
           let reload = function(this: any) {
             // TODO: avoid doing this on each call
-            make = plugin_require(path)
+            make = load_make(plugin_require, path)
             action = make(...make_args)
 
             return action.call(this, ...arguments)

@@ -57,6 +57,26 @@ describe('reload', () => {
   })
 
 
+  for (const active of [false, true]) {
+    test('TypeScript default export, active: ' + active, async () => {
+      const s0 = await Seneca({ legacy: false })
+        .test()
+        .use(Reload, { active })
+        .ready()
+
+      try {
+        const reload = s0.export('reload/make')(require)
+        const action = reload('./default-action', 'Hello ')
+        assert.equal(action.name, active ? 'reload_greet' : 'greet')
+        assert.deepEqual(await action({ name: 'Sam' }), { greeting: 'Hello Sam' })
+      }
+      finally {
+        await s0.close()
+      }
+    })
+  }
+
+
   test('close-stops-watching', async () => {
     const close = mock.method(FSWatcher.prototype, 'close')
     try {
@@ -102,6 +122,7 @@ describe('reload', () => {
         { step: 'load', out: { v: 1, dep: 1, arg: 'A' } },
         { step: 'action-change', out: { v: 2, dep: 1, arg: 'A' } },
         { step: 'dependency-change', out: { v: 2, dep: 2, arg: 'A' } },
+        { step: 'default-export', out: { v: 3, dep: 2, arg: 'A' } },
         { step: 'closed' },
       ])
 
