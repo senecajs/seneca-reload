@@ -17,11 +17,11 @@ const depfile = Path.join(dir, 'dep.js')
 const DEADLINE = 30000
 
 
-function write_act(v) {
+function write_act(v, target = 'module.exports') {
   Fs.writeFileSync(
     actfile,
     "const dep = require('./dep.js')\n" +
-    'module.exports = function make_act(arg) {\n' +
+    target + ' = function make_act(arg) {\n' +
     '  return async function act(msg) {\n' +
     '    return { v: ' + v + ', dep: dep.d, arg }\n' +
     '  }\n' +
@@ -80,6 +80,9 @@ async function run() {
 
   step('dependency-change', clean(await until(seneca, 'dependency change',
     () => write_dep(2), (out) => 2 === out.dep)))
+
+  step('default-export', clean(await until(seneca, 'default export',
+    () => write_act(3, 'exports.default'), (out) => 3 === out.v)))
 
   await seneca.close()
   step('closed')

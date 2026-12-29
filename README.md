@@ -47,6 +47,11 @@ If you're using this module and need help, you can:
 
 ## API
 
+Action factories loaded through `seneca.export('reload/make')(require)` can
+use either `module.exports = make` or a TypeScript `export default make`
+compiled to CommonJS. If the module itself is callable, it takes precedence
+over its `default` property.
+
 See [source](https://github.com/senecajs/seneca-reload) for API details.
 
 ## Contributing
